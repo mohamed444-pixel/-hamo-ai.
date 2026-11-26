@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>HAMO AI</title>
+<style>
+:root{--bg:#080c16;--panel:#101827;--panel2:#151f31;--line:#25334a;--text:#f4f7ff;--muted:#9aa9c0;--blue:#5594ff;--purple:#9367ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#17254a 0,transparent 38%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.app{max-width:920px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:18px}
+header{display:flex;align-items:center;gap:12px;padding:10px 2px 18px;border-bottom:1px solid var(--line)}
+.logo{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--purple));font-size:23px;box-shadow:0 8px 28px #477cff55}
+h1{font-size:20px;margin:0;letter-spacing:.5px}header p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.status{margin-right:auto;color:#8de0b2;font-size:12px}.status:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#49d58b;margin-left:7px}
+main{flex:1;display:flex;flex-direction:column;padding:24px 0 16px}
+.welcome{text-align:center;margin:auto auto 20px;max-width:600px}.orb{font-size:42px;margin-bottom:8px;filter:drop-shadow(0 0 22px #598aff88)}
+.welcome h2{font-size:27px;margin:0 0 8px}.welcome p{color:var(--muted);margin:0;line-height:1.8}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px auto 0;width:min(100%,600px)}
+.suggestion{border:1px solid var(--line);background:#111a2a;color:var(--text);border-radius:14px;padding:13px;text-align:right;cursor:pointer;font:inherit}
+.suggestion:hover{border-color:var(--blue);background:#17243a}
+#messages{display:flex;flex-direction:column;gap:14px;width:100%;max-width:760px;margin:0 auto}
+.msg{max-width:88%;padding:13px 16px;border-radius:17px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{align-self:flex-start;background:linear-gradient(135deg,#2859a7,#5144a6);border-bottom-left-radius:5px}
+.bot{align-self:flex-end;background:var(--panel2);border:1px solid var(--line);border-bottom-right-radius:5px}
+.error{color:#ffb4b4}.typing{color:var(--muted);font-size:13px}
+.composer{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 22%);padding:18px 0 4px}
+.inputbox{display:flex;gap:10px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:10px;box-shadow:0 12px 40px #0005}
+textarea{flex:1;resize:none;max-height:150px;min-height:44px;background:transparent;border:0;outline:0;color:var(--text);font:inherit;padding:9px;line-height:1.6}
+textarea::placeholder{color:#75849b}
+button{border:0;cursor:pointer;font:inherit}
+.send{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--purple));color:white;font-size:19px}
+.send:disabled{opacity:.5;cursor:not-allowed}
+.tools{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;padding:9px 6px}
+.clear{background:transparent;color:var(--muted);font-size:12px}
+footer{text-align:center;color:#697991;font-size:11px;padding:10px}
+@media(max-width:520px){.app{padding:12px}.welcome h2{font-size:23px}.suggestions{grid-template-columns:1fr}.msg{max-width:94%}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">✦</div>
+ <div><h1>HAMO AI</h1><p>مساعدك الذكي</p></div>
+ <div class="status">جاهز</div>
+</header>
+<main>
+ <section class="welcome" id="welcome">
+  <div class="orb">✧</div>
+  <h2>أهلاً بيك في HAMO AI</h2>
+  <p>اسألني أي سؤال، وأنا هحاول أساعدك بإجابة واضحة وبسيطة.</p>
+  <div class="suggestions">
+   <button class="suggestion" data-q="اشرح لي الذكاء الاصطناعي بطريقة بسيطة">🤖 اشرح لي الذكاء الاصطناعي</button>
+   <button class="suggestion" data-q="ساعدني أتعلم البرمجة من البداية">💻 أتعلم البرمجة</button>
+   <button class="suggestion" data-q="اكتب لي خطة مذاكرة منظمة">📚 نظم لي المذاكرة</button>
+   <button class="suggestion" data-q="اقترح أفكار لمشروع صغير ومفيد">💡 اقترح أفكار مشاريع</button>
+  </div>
+ </section>
+ <section id="messages" aria-live="polite"></section>
+</main>
+<div class="composer">
+ <div class="inputbox">
+  <textarea id="prompt" rows="1" placeholder="اكتب رسالتك هنا..." aria-label="رسالتك"></textarea>
+  <button class="send" id="send" aria-label="إرسال">➤</button>
+ </div>
+ <div class="tools"><span>قد يخطئ الذكاء الاصطناعي؛ راجع المعلومات المهمة.</span><button class="clear" id="clear">محادثة جديدة</button></div>
+</div>
+<footer>HAMO AI · إصدار تجريبي</footer>
+</div>
+<script>
+const API_URL = "PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE";
+const promptBox=document.getElementById('prompt'), sendBtn=document.getElementById('send');
+const messagesEl=document.getElementById('messages'), welcome=document.getElementById('welcome');
+let history=[];
+function addMessage(role,text,extra=''){
+ const el=document.createElement('div');el.className='msg '+role+(extra?' '+extra:'');el.textContent=text;
+ messagesEl.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'end'});return el;
+}
+async function sendMessage(text){
+ text=(text||promptBox.value).trim();if(!text||sendBtn.disabled)return;
+ welcome.style.display='none';addMessage('user',text);history.push({role:'user',content:text});
+ promptBox.value='';promptBox.style.height='auto';sendBtn.disabled=true;
+ const waiting=addMessage('bot','HAMO AI بيفكر...','typing');
+ try{
+  if(API_URL.includes('PASTE_YOUR')) throw new Error('لسه محتاجين نربط رابط محرك الذكاء الاصطناعي.');
+  const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'حصل خطأ في الاتصال.');
+  const answer=data.response||'ملقتش إجابة، جرّب تاني.';
+  waiting.classList.remove('typing');waiting.textContent=answer;
+  history.push({role:'assistant',content:answer});
+ }catch(err){waiting.classList.remove('typing');waiting.classList.add('error');waiting.textContent='تنبيه: '+err.message;}
+ finally{sendBtn.disabled=false;promptBox.focus();}
+}
+sendBtn.addEventListener('click',()=>sendMessage());
+promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
+promptBox.addEventListener('input',()=>{promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,150)+'px';});
+document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>sendMessage(b.dataset.q)));
+document.getElementById('clear').addEventListener('click',()=>{history=[];messagesEl.innerHTML='';welcome.style.display='block';promptBox.focus();});
+</script>
+</body>
+</html>
