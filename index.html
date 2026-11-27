@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HAMO AI</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -56,8 +57,8 @@ button:disabled{opacity:.5;cursor:wait}
 .small{color:#888;font-size:12px;margin-top:12px}
 </style>
 </head>
-<body>
 
+<body>
 <header>
   <h2>HAMO AI</h2>
   <p>مساعدك الذكي</p>
@@ -112,7 +113,7 @@ function addMessage(text, type) {
 function addImage(container, src) {
   const img = document.createElement("img");
   img.src = src;
-  img.alt = "الصورة الناتجة";
+  img.alt = "صورة HAMO AI";
   container.appendChild(img);
 
   const link = document.createElement("a");
@@ -123,8 +124,6 @@ function addImage(container, src) {
   link.style.color = "#d5aaff";
   link.style.marginTop = "10px";
   container.appendChild(link);
-
-  chat.scrollTop = chat.scrollHeight;
 }
 
 async function requestAI(options = {}) {
@@ -140,7 +139,7 @@ async function requestAI(options = {}) {
 
   const userBubble = addMessage(text, "user");
 
-  if (imageData) {
+  if (imageData && !options.generateImage) {
     const preview = document.createElement("img");
     preview.src = imageData;
     preview.alt = "الصورة المرفوعة";
@@ -172,14 +171,28 @@ async function requestAI(options = {}) {
       );
     }
 
-    const answer = data.response || "الموديل لم يرجع إجابة.";
-    const botBubble = addMessage(answer, "bot");
+    // الإصلاح الأساسي: قراءة reply أو response
+    const answer =
+      data.reply ||
+      data.response ||
+      data.result ||
+      data.text ||
+      "";
 
-    if (data.image) {
-      addImage(botBubble, data.image);
+    if (answer) {
+      addMessage(answer, "bot");
+      messages.push({ role: "assistant", content: answer });
+    } else if (!data.image) {
+      throw new Error("السيرفر لم يرجع نصاً أو صورة.");
     }
 
-    messages.push({ role: "assistant", content: answer });
+    if (data.image) {
+      const imageBubble = addMessage(
+        data.message || "تم إنشاء الصورة بنجاح 🎨",
+        "bot"
+      );
+      addImage(imageBubble, data.image);
+    }
 
     imageData = null;
     fileInput.value = "";
@@ -223,7 +236,8 @@ fileInput.addEventListener("change", () => {
 
   reader.onload = () => {
     imageData = reader.result;
-    statusBox.textContent = "الصورة جاهزة. اكتب سؤالك واضغط إرسال.";
+    statusBox.textContent =
+      "الصورة جاهزة. اكتب سؤالك واضغط إرسال.";
   };
 
   reader.onerror = () => {
@@ -247,6 +261,5 @@ document.getElementById("clear").addEventListener("click", () => {
   statusBox.textContent = "تم مسح المحادثة.";
 });
 </script>
-
 </body>
 </html>
